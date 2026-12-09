@@ -2,8 +2,8 @@
 
 %global ltdir /opt/lt-eid
 
-%global opensc_commit 768a7b0fa
-%global opensc_snapdate 20261110
+%global opensc_commit a6873abef
+%global opensc_snapdate 20261208
 %global opensc_version 0.27.1^%{opensc_snapdate}git%{opensc_commit}
 %global baserelease %(cat %{_sourcedir}/lt-eid-release 2>/dev/null || echo 1)
 

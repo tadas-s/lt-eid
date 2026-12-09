@@ -1,4 +1,4 @@
-From 912e8e419c6823ed7b721e0e51620ff6087d2ad9 Mon Sep 17 00:00:00 2001
+From 15cfd09e801388e16723f690171d64a70ba8eac5 Mon Sep 17 00:00:00 2001
 From: Tadas Sasnauskas <tadas@yoyo.lt>
 Date: Fri, 6 Nov 2026 10:39:01 +0200
 Subject: [PATCH] lteid: never delete the cached CAN
@@ -12,11 +12,11 @@ which only served it). A new CAN replaces the cached one when it works.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- src/libopensc/card-lteid.c | 29 -----------------------------
- 1 file changed, 29 deletions(-)
+ src/libopensc/card-lteid.c | 28 ----------------------------
+ 1 file changed, 28 deletions(-)
 
 diff --git a/src/libopensc/card-lteid.c b/src/libopensc/card-lteid.c
-index a582eb7b9..bd0dbd33f 100644
+index 407e43096..53dd8a97b 100644
 --- a/src/libopensc/card-lteid.c
 +++ b/src/libopensc/card-lteid.c
 @@ -43,7 +43,6 @@ struct lteid_drv_data {
@@ -27,20 +27,20 @@ index a582eb7b9..bd0dbd33f 100644
  };
  
  void
-@@ -110,22 +109,6 @@ lteid_cache_can(sc_card_t *card, const char *can)
+@@ -120,22 +119,6 @@ lteid_cache_can(sc_card_t *card, const char *can)
  	return SC_SUCCESS;
  }
  
 -static int
 -lteid_clear_cached_can(sc_card_t *card)
 -{
--	SC_FUNC_CALLED(card->ctx, SC_LOG_DEBUG_VERBOSE);
--
 -	char path[PATH_MAX];
+-
+-	SC_FUNC_CALLED(card->ctx, SC_LOG_DEBUG_VERBOSE);
 -
 -	lteid_get_can_cache_path(card, path, sizeof(path));
 -
--	if (!unlink(path)) {
+-	if (unlink(path) != 0 && errno != ENOENT) {
 -		LOG_FUNC_RETURN(card->ctx, SC_ERROR_INTERNAL);
 -	}
 -
@@ -48,9 +48,9 @@ index a582eb7b9..bd0dbd33f 100644
 -}
 -
  static int
- lteid_get_can(sc_card_t *card, struct establish_pace_channel_input *pace_input)
+ lteid_get_can(sc_card_t *card, struct sc_establish_pace_channel_input *pace_input)
  {
-@@ -133,8 +116,6 @@ lteid_get_can(sc_card_t *card, struct establish_pace_channel_input *pace_input)
+@@ -143,8 +126,6 @@ lteid_get_can(sc_card_t *card, struct sc_establish_pace_channel_input *pace_inpu
  	struct lteid_drv_data *drv_data = DRVDATA(card);
  	int got_can = 0;
  
@@ -59,7 +59,7 @@ index a582eb7b9..bd0dbd33f 100644
  	// Try env variables first
  	const char *can_from_env = getenv("LTEID_CAN");
  	if (can_from_env && strlen(can_from_env) == LTEID_CAN_LENGTH) {
-@@ -145,7 +126,6 @@ lteid_get_can(sc_card_t *card, struct establish_pace_channel_input *pace_input)
+@@ -155,7 +136,6 @@ lteid_get_can(sc_card_t *card, struct sc_establish_pace_channel_input *pace_inpu
  	// Try getting one from the cache
  	if (!got_can && lteid_get_cached_can(card, drv_data->can)) {
  		got_can = 1;
@@ -67,22 +67,21 @@ index a582eb7b9..bd0dbd33f 100644
  	}
  
  	// Finally see if there is a default in configuration
-@@ -217,15 +197,6 @@ lteid_perform_pace(struct sc_card *card, const int ref, const unsigned char *pin
+@@ -228,14 +208,6 @@ lteid_perform_pace(struct sc_card *card, const int ref, const unsigned char *pin
  			rv = SC_ERROR_AUTH_METHOD_BLOCKED;
  		}
  
 -		// When CAN code authentication fails and CAN code comes from cache - clear it.
 -		// We don't want to make multiple attempts if code is wrong. User should run lteid-tool
 -		// again to set up the card.
--		if (ref == PACE_PIN_ID_CAN && drv_data->can_from_cache && rv != SC_ERROR_INTERNAL) {
--			if (lteid_clear_cached_can(card)) {
--				drv_data->can_from_cache = 0;
--			}
+-		if (ref == SC_PACE_PIN_ID_CAN && drv_data->can_from_cache && rv != SC_ERROR_INTERNAL) {
+-			lteid_clear_cached_can(card);
+-			drv_data->can_from_cache = 0;
 -		}
 -
  		LOG_FUNC_RETURN(card->ctx, rv);
  	}
  
 -- 
-2.56.0
+2.56.1
 

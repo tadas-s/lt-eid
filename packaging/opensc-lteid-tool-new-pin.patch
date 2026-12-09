@@ -1,4 +1,4 @@
-From b24e4e0ca81ede99610075e8884981ad9961030d Mon Sep 17 00:00:00 2001
+From bc6127b2a5005cc361474ee0756fdf66d83a399b Mon Sep 17 00:00:00 2001
 From: Tadas Sasnauskas <tadas@yoyo.lt>
 Date: Tue, 3 Nov 2026 15:08:23 +0200
 Subject: [PATCH] lteid-tool: add --new-pin option for --change-pin
@@ -7,11 +7,11 @@ The new PIN could only be typed on a terminal, so programs could not change it.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- src/tools/lteid-tool.c | 25 +++++++++++++++++--------
- 1 file changed, 17 insertions(+), 8 deletions(-)
+ src/tools/lteid-tool.c | 27 ++++++++++++++++++---------
+ 1 file changed, 18 insertions(+), 9 deletions(-)
 
 diff --git a/src/tools/lteid-tool.c b/src/tools/lteid-tool.c
-index 3a8c6e9c4..d415d04df 100644
+index e02809321..ae66ead02 100644
 --- a/src/tools/lteid-tool.c
 +++ b/src/tools/lteid-tool.c
 @@ -51,6 +51,7 @@ static const struct option options[] = {
@@ -30,7 +30,7 @@ index 3a8c6e9c4..d415d04df 100644
  		"Change PIN",
  		"Resume authentication key PIN after 2 incorrect attempts",
  		"Unblock PIN using PUK",
-@@ -219,7 +221,7 @@ verify_and_cache_pace_can(sc_card_t *card, const char *opt_can)
+@@ -252,7 +254,7 @@ end:
   * The procedure below follows this and applies change to both PINs.
   */
  int
@@ -39,8 +39,8 @@ index 3a8c6e9c4..d415d04df 100644
  {
  	int rv;
  	struct sc_path path;
-@@ -256,18 +258,21 @@ change_pin(sc_card_t *card, const char *opt_pin)
- 		return SC_ERROR_PIN_CODE_INCORRECT;
+@@ -293,7 +295,7 @@ change_pin(sc_card_t *card, const char *opt_pin)
+ 		goto end;
  	}
  
 -	rv = input_number("New PIN", 6, 12, NULL, &new_pin);
@@ -48,7 +48,8 @@ index 3a8c6e9c4..d415d04df 100644
  
  	if (rv != SC_SUCCESS) {
  		fprintf(stderr, "PIN number blank, too short or too long.\n");
- 		return SC_ERROR_PIN_CODE_INCORRECT;
+@@ -301,12 +303,15 @@ change_pin(sc_card_t *card, const char *opt_pin)
+ 		goto end;
  	}
  
 -	input_number("New PIN (repeat)", 6, 12, NULL, &new_pin_repeated);
@@ -58,15 +59,17 @@ index 3a8c6e9c4..d415d04df 100644
  
 -	if (new_pin_repeated == NULL || strcmp(new_pin, new_pin_repeated) != 0) {
 -		fprintf(stderr, "New PIN and repeated entry do not match. PIN was not changed.\n");
--		return SC_ERROR_INTERNAL;
+-		rv = SC_ERROR_INTERNAL;
+-		goto end;
 +		if (new_pin_repeated == NULL || strcmp(new_pin, new_pin_repeated) != 0) {
 +			fprintf(stderr, "New PIN and repeated entry do not match. PIN was not changed.\n");
-+			return SC_ERROR_INTERNAL;
++			rv = SC_ERROR_INTERNAL;
++			goto end;
 +		}
  	}
  
  	printf("\n");
-@@ -482,6 +487,7 @@ main(int argc, char *argv[])
+@@ -546,6 +551,7 @@ main(int argc, char *argv[])
  	const char *opt_can = NULL;
  	const char *opt_pin = NULL;
  	const char *opt_puk = NULL;
@@ -74,7 +77,7 @@ index 3a8c6e9c4..d415d04df 100644
  	const char *opt_reader = NULL;
  	int verbose = 0;
  	int opt_change_pin = 0;
-@@ -496,7 +502,7 @@ main(int argc, char *argv[])
+@@ -560,7 +566,7 @@ main(int argc, char *argv[])
  	struct sc_pkcs15_card *p15card = NULL;
  	int c, rv;
  
@@ -83,7 +86,7 @@ index 3a8c6e9c4..d415d04df 100644
  		switch (c) {
  		case 'r':
  			opt_reader = optarg;
-@@ -513,6 +519,9 @@ main(int argc, char *argv[])
+@@ -577,6 +583,9 @@ main(int argc, char *argv[])
  		case 'u':
  			util_get_pin(optarg, &opt_puk);
  			break;
@@ -93,7 +96,7 @@ index 3a8c6e9c4..d415d04df 100644
  		case 'v':
  			verbose++;
  			break;
-@@ -574,7 +583,7 @@ main(int argc, char *argv[])
+@@ -638,7 +647,7 @@ main(int argc, char *argv[])
  	display_basic_details(p15card);
  
  	if (opt_change_pin) {
@@ -103,5 +106,5 @@ index 3a8c6e9c4..d415d04df 100644
  		err = resume(p15card, opt_can, opt_pin);
  	} else if (opt_unblock) {
 -- 
-2.56.0
+2.56.1
 
