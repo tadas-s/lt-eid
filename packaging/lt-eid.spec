@@ -5,13 +5,14 @@
 %global opensc_commit 768a7b0fa
 %global opensc_snapdate 20261110
 %global opensc_version 0.27.1^%{opensc_snapdate}git%{opensc_commit}
+%global baserelease %(cat %{_sourcedir}/lt-eid-release 2>/dev/null || echo 1)
 
 # Everything under /opt/lt-eid is private: provide nothing to other packages.
 %global __provides_exclude_from ^%{ltdir}/.*$
 
 Name:           lt-eid
 Version:        0.1.2
-Release:        1%{?dist}
+Release:        %{baserelease}%{?dist}
 Summary:        Lithuanian eID card access through one central daemon
 
 # lt-eid: LGPL-2.1-or-later. Bundled OpenSC: LGPL-2.1-or-later AND BSD-3-Clause.

@@ -14,11 +14,20 @@ rust=$(ls -d /usr/lib/rust-*/bin 2>/dev/null | sort -V | tail -n1)
 [ -z "$rust" ] || PATH=$rust:$PATH
 
 spec=packaging/lt-eid.spec
-version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n1)
+. packaging/snapshot.sh
 opensc_commit=$(sed -n 's/^%global opensc_commit //p' $spec)
 # One package per release, and the newer release's is the newer package.
+# A snapshot (see snapshot.sh) after the v$version tag sorts above that
+# version (+), one before it below (~~, under the ~ of ~ubuntu or ~debian).
 . /etc/os-release
-debversion=$version~$ID$VERSION_ID
+if [ -z "$snapshot" ]; then
+	debversion=$version
+elif [ "$prerelease" = 1 ]; then
+	debversion=$version~~$snapshot
+else
+	debversion=$version+$snapshot
+fi
+debversion=$debversion~$ID$VERSION_ID
 
 out=$PWD/target/deb
 tree=$out/build/lt-eid-$version

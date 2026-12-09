@@ -30,6 +30,8 @@ jobs:
         run: dnf -y install git rpm-build rpmdevtools dnf5-plugins rust-srpm-macros systemd-rpm-macros
 
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Install build dependencies
         run: dnf -y builddep packaging/lt-eid.spec
@@ -76,6 +78,8 @@ jobs:
           apt-get -y install git ca-certificates
 
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Install build dependencies
         run: apt-get -y build-dep ./packaging
