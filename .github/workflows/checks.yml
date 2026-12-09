@@ -1,0 +1,30 @@
+# Clippy and the tests, on every push to master and every pull request.
+# Any Clippy warning fails the job. Runs on Fedora's own Rust, as the RPM
+# build does, so a new Rust release brings new lints only with a new Fedora.
+name: Checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Clippy and tests
+    runs-on: ubuntu-latest
+    container: fedora:45
+    steps:
+      - name: Install tools
+        run: dnf -y install cargo rust clippy gcc pkgconf-pkg-config openssl-devel pcsc-lite-devel
+
+      - uses: actions/checkout@v5
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked
