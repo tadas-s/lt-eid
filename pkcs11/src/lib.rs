@@ -20,6 +20,7 @@
 //! then on go through the returned table of function pointers.
 
 #![allow(non_snake_case)]
+#![allow(clippy::missing_safety_doc)]
 
 use std::collections::HashMap;
 use std::ffi::c_void;
@@ -234,10 +235,10 @@ fn expire(state: &mut State, slot: CK_SLOT_ID, generation: u64) {
 /// session (see `expire`).
 fn session_request(state: &mut State, h: CK_SESSION_HANDLE, req: &Request) -> Result<Response, CK_RV> {
     let result = request(state, req);
-    if result.as_ref().is_err_and(|&rv| rv == CKR_SESSION_HANDLE_INVALID) {
-        if let Some(session) = state.sessions.get(&h) {
-            expire(state, session.slot, session.generation);
-        }
+    if result.as_ref().is_err_and(|&rv| rv == CKR_SESSION_HANDLE_INVALID)
+        && let Some(session) = state.sessions.get(&h)
+    {
+        expire(state, session.slot, session.generation);
     }
     result
 }
@@ -1104,12 +1105,19 @@ macro_rules! not_supported {
 }
 
 type H = CK_SESSION_HANDLE;
+#[allow(clippy::upper_case_acronyms)]
 type OBJ = CK_OBJECT_HANDLE;
+#[allow(clippy::upper_case_acronyms)]
 type BYTES = *mut CK_BYTE;
+#[allow(clippy::upper_case_acronyms)]
 type LEN = CK_ULONG;
+#[allow(clippy::upper_case_acronyms)]
 type PLEN = *mut CK_ULONG;
+#[allow(clippy::upper_case_acronyms)]
 type MECH = *mut CK_MECHANISM;
+#[allow(clippy::upper_case_acronyms)]
 type ATTRS = *mut CK_ATTRIBUTE;
+#[allow(clippy::upper_case_acronyms)]
 type POBJ = *mut CK_OBJECT_HANDLE;
 
 not_supported! {
