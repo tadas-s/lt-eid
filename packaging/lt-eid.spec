@@ -2,8 +2,8 @@
 
 %global ltdir /opt/lt-eid
 
-%global opensc_commit a6873abef
-%global opensc_snapdate 20261208
+%global opensc_commit 50bc7b7bf
+%global opensc_snapdate 20261228
 %global opensc_version 0.27.1^%{opensc_snapdate}git%{opensc_commit}
 %global baserelease %(cat %{_sourcedir}/lt-eid-release 2>/dev/null || echo 1)
 
@@ -24,14 +24,10 @@ Source1:        %{name}-%{version}-vendor.tar.xz
 Source2:        opensc-%{opensc_version}.tar.gz
 # Build libopensc into opensc-pkcs11.so and the tools; install no libopensc.so.
 Patch0:         opensc-static-libopensc.patch
-# Notice a card removed and inserted again between two token list queries.
-Patch1:         opensc-pcsc-card-replaced.patch
 # lteid-tool --new-pin, so lt-eidd can change the PIN.
-Patch2:         opensc-lteid-tool-new-pin.patch
+Patch1:         opensc-lteid-tool-new-pin.patch
 # The lteid driver never deletes the cached CAN.
-Patch3:         opensc-lteid-keep-cached-can.patch
-# Every fourth card change no longer drops the card (and asks for its CAN).
-Patch4:         opensc-card-detect-retry.patch
+Patch2:         opensc-lteid-keep-cached-can.patch
 
 ExclusiveArch:  %{rust_arches}
 
@@ -72,8 +68,6 @@ mv opensc-0.27.1 opensc
 %patch -P0 -p1 -d opensc
 %patch -P1 -p1 -d opensc
 %patch -P2 -p1 -d opensc
-%patch -P3 -p1 -d opensc
-%patch -P4 -p1 -d opensc
 mkdir -p .cargo
 cat > .cargo/config.toml <<'EOF'
 [source.crates-io]
