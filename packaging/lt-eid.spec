@@ -11,7 +11,7 @@
 %global __provides_exclude_from ^%{ltdir}/.*$
 
 Name:           lt-eid
-Version:        0.1.2
+Version:        0.1.3
 Release:        %{baserelease}%{?dist}
 Summary:        Lithuanian eID card access through one central daemon
 
@@ -170,6 +170,14 @@ cat vendor/*/Cargo.toml | sed -n 's/^license = //p' | sort | uniq -c > cargo-lic
 %{_datadir}/icons/hicolor/scalable/apps/lt-eid.svg
 
 %changelog
+* Wed Dec 30 2026 Tadas Sasnauskas <tadas@yoyo.lt> - 0.1.3-1
+- Bundled OpenSC updated to master 50bc7b7bf: its lteid driver and
+  lteid-tool wipe PINs and the CAN from memory; a stale card handle no
+  longer reports the card changed on every call
+- Signing server: fixes for HTTP header injection and request smuggling
+  (tiny_http 0.12.2) and a crash on a deeply nested /sign body
+  (serde_json 1.0.157)
+
 * Mon Nov 23 2026 Tadas Sasnauskas <tadas@yoyo.lt> - 0.1.2-1
 - Signing server: makes its own HTTPS certificate for each user on the first
   start instead of the built-in one, whose key was public; accept it once at
